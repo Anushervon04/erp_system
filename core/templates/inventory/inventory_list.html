@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Захираи анбор{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Захираи анбор</h1>
+    <a href="{% url 'inventory_add_stock' %}" class="bg-green-600 text-white px-5 py-3 rounded-lg hover:bg-green-700 flex items-center gap-2">
+        <i class="fas fa-plus"></i> Иловаи захира
+    </a>
+</div>
+
+<div class="bg-red-100 p-4 rounded-lg mb-6 flex items-center gap-3">
+    <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+    <p class="font-medium text-red-800">Захираи кам: {{ low_stock_count }} адад</p>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="px-6 py-4 text-left">Маҳсулот</th>
+                <th class="px-6 py-4 text-left">Категория</th>
+                <th class="px-6 py-4 text-left">Миқдор</th>
+                <th class="px-6 py-4 text-left">Ҳадди ақал</th>
+                <th class="px-6 py-4 text-left">Статус</th>
+                <th class="px-6 py-4 text-left">Амалиёт</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inventory in inventories %}
+            <tr class="border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium">{{ inventory.product.name_original }}</td>
+                <td class="px-6 py-4">{{ inventory.product.category.name }}</td>
+                <td class="px-6 py-4">{{ inventory.quantity }}</td>
+                <td class="px-6 py-4">{{ inventory.threshold }}</td>
+                <td class="px-6 py-4">
+                    {% if inventory.quantity <= inventory.threshold %}
+                    <span class="px-3 py-1 rounded-full text-sm bg-red-100 text-red-800">Кам</span>
+                    {% else %}
+                    <span class="px-3 py-1 rounded-full text-sm bg-green-100 text-green-800">Кофи</span>
+                    {% endif %}
+                </td>
+                <td class="px-6 py-4">
+                    <a href="{% url 'inventory_edit' inventory.id %}" class="text-blue-600"><i class="fas fa-edit"></i></a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-10 text-gray-500">Захирае нест</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

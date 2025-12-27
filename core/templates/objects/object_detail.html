@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Тафсилоти объект: {{ object.name }}{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-800">{{ object.name }}</h1>
+        <p class="text-gray-600 mt-2">{{ object.address }} | Муштарӣ: {{ object.client_company|default:"-" }}</p>
+    </div>
+    <div class="text-right">
+        <span class="px-4 py-2 rounded-full text-sm font-medium {% if object.status == 'active' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+            {{ object.get_status_display }}
+        </span>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-xl shadow text-center">
+        <h3 class="text-lg font-semibold text-gray-700">Буҷети пешбинӣшуда</h3>
+        <p class="text-2xl font-bold text-blue-600 mt-2">{{ object.planned_budget|floatformat:0 }} сум</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow text-center">
+        <h3 class="text-lg font-semibold text-gray-700">Харҷҳои воқеӣ</h3>
+        <p class="text-2xl font-bold text-red-600 mt-2">{{ total_expenses|floatformat:0 }} сум</p>
+    </div>
+    <div class="bg-white p-6 rounded-xl shadow text-center">
+        <h3 class="text-lg font-semibold text-gray-700">Боқимонда</h3>
+        <p class="text-2xl font-bold {% if budget_remaining >= 0 %}text-green-600{% else %}text-red-600{% endif %} mt-2">
+            {{ budget_remaining|floatformat:0 }} сум
+        </p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <div class="bg-white p-6 rounded-xl shadow">
+        <h2 class="text-xl font-bold mb-4">Вазифаҳо</h2>
+        <p class="text-sm text-gray-600 mb-4">{{ completed_tasks }} иҷро шуда / {{ tasks.count }} умумӣ</p>
+        <div class="space-y-3 max-h-96 overflow-y-auto">
+            {% for task in tasks %}
+            <div class="border-l-4 {% if task.status == 'completed' %}border-green-500{% else %}border-yellow-500{% endif %} pl-4 py-2">
+                <p class="font-medium">{{ task.title }}</p>
+                <p class="text-sm text-gray-600">Ба: {{ task.assigned_to.username }} | Мӯҳлат: {{ task.deadline|date:"d.m.Y" }}</p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">Вазифае нест</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-xl shadow">
+        <h2 class="text-xl font-bold mb-4">Харҷҳо</h2>
+        <p class="text-sm text-gray-600 mb-4">Ҷамъ: {{ total_expenses|floatformat:0 }} сум</p>
+        <div class="space-y-3 max-h-96 overflow-y-auto">
+            {% for expense in expenses %}
+            <div class="flex justify-between py-2 border-b">
+                <div>
+                    <p class="font-medium">{{ expense.category.name }} - {{ expense.description|truncatechars:30 }}</p>
+                    <p class="text-sm text-gray-600">{{ expense.expense_date|date:"d.m.Y" }} | {{ expense.created_by.username }}</p>
+                </div>
+                <p class="font-semibold text-red-600">-{{ expense.amount|floatformat:0 }} сум</p>
+            </div>
+            {% empty %}
+            <p class="text-gray-500">Харҷе нест</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

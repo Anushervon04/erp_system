@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Харҷи нав{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+    <h1 class="text-3xl font-bold mb-8">Сабти харҷи нав</h1>
+    <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <p class="text-red-600 text-sm mt-1">{{ field.errors }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex gap-4">
+            <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-semibold">
+                Сабт кардан
+            </button>
+            <a href="{% url 'expenses_list' %}" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400">Бекор кардан</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

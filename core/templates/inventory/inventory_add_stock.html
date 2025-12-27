@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Иловаи захира{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-8 py-6">
+            <h1 class="text-3xl font-bold">Иловаи захира ба анбор</h1>
+            <p class="mt-2 text-indigo-100">Маҳсулотро интихоб кунед ва миқдори иловагиро ворид намоед</p>
+        </div>
+
+        <div class="p-8 md:p-12">
+            <form method="post" class="space-y-8">
+                {% csrf_token %}
+
+                <div class="space-y-3">
+                    <label for="id_product_id" class="block text-lg font-semibold text-gray-800">
+                        Маҳсулот <span class="text-red-500">*</span>
+                    </label>
+                    <select name="product_id" id="id_product_id" required
+                            class="w-full px-5 py-4 text-lg border-2 border-gray-300 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition outline-none">
+                        <option value="">--- Маҳсулотро интихоб кунед ---</option>
+                        {% for product in products %}
+                        <option value="{{ product.id }}">
+                            {{ product.name_original }} ({{ product.sku|default:"бeз SKU" }})
+                            — Дар анбор: {{ product.inventory.quantity|default:0 }} {{ product.get_unit_display_tj|default:product.unit }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="space-y-3">
+                    <label for="id_quantity" class="block text-lg font-semibold text-gray-800">
+                        Миқдори иловагӣ <span class="text-red-500">*</span>
+                    </label>
+                    <input type="number" name="quantity" id="id_quantity" step="0.01" min="0.01" required
+                           class="w-full px-5 py-4 text-lg border-2 border-gray-300 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200"
+                           placeholder="Масалан: 50">
+                </div>
+
+                <div class="space-y-3">
+                    <label for="id_note" class="block text-lg font-semibold text-gray-800">
+                        Шарҳ (ихтиёрӣ)
+                    </label>
+                    <textarea name="note" id="id_note" rows="4"
+                              class="w-full px-5 py-4 text-lg border-2 border-gray-300 rounded-xl focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 resize-y"
+                              placeholder="Масалан: Аз таъминкунандаи нав ворид шуд"></textarea>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 pt-8 border-t border-gray-300">
+                    <button type="submit"
+                            class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-xl transition duration-300 shadow-md hover:shadow-xl flex items-center justify-center gap-3 text-lg">
+                        <i class="fas fa-plus-circle text-xl"></i>
+                        Илова кардан
+                    </button>
+                    <a href="{% url 'inventory_list' %}"
+                       class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-4 px-8 rounded-xl transition duration-300 flex items-center justify-center gap-3 text-lg">
+                        <i class="fas fa-arrow-left text-xl"></i>
+                        Бекор кардан
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

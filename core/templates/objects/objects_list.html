@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Рӯйхати объектҳо{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Объектҳо</h1>
+    {% if user.role in 'director,bugalter' %}
+    <a href="{% url 'object_create' %}" class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+        <i class="fas fa-plus"></i> Объекти нав
+    </a>
+    {% endif %}
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="px-6 py-4 text-left">Ном</th>
+                <th class="px-6 py-4 text-left">Адрес</th>
+                <th class="px-6 py-4 text-left">Статус</th>
+                <th class="px-6 py-4 text-left">Буҷет </th>
+                <th class="px-6 py-4 text-left">Вазифаҳо</th>
+                <th class="px-6 py-4 text-left">Амалиёт</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in objects_with_stats %}
+            <tr class="border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium"><a href="{% url 'object_detail' item.object.id %}" class="text-blue-600 hover:underline">{{ item.object.name }}</a></td>
+                <td class="px-6 py-4">{{ item.object.address|default:"-" }}</td>
+                <td class="px-6 py-4">
+                    <span class="px-3 py-1 rounded-full text-sm {% if item.object.status == 'active' %}bg-green-100 text-green-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ item.object.get_status_display }}
+                    </span>
+                </td>
+                <td class="px-6 py-4">{{ item.budget_remaining|floatformat:0 }} сум</td>
+                <td class="px-6 py-4">{{ item.pending_tasks }} / {{ item.tasks_count }}</td>
+                <td class="px-6 py-4">
+                    {% if user.role in 'director,bugalter' %}
+                    <a href="{% url 'object_edit' item.object.id %}" class="text-blue-600 mr-3"><i class="fas fa-edit"></i></a>
+                    <a href="{% url 'object_delete' item.object.id %}" class="text-red-600"><i class="fas fa-trash"></i></a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center py-10 text-gray-500">Объекте нест</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

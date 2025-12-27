@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+{% block title %}Закази нав{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto my-10">
+    <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+        <!-- Сарлавҳа -->
+        <div class="bg-gradient-to-r from-indigo-600 to-blue-700 text-white px-10 py-8">
+            <h1 class="text-4xl font-bold">Сабти закази нав</h1>
+            <p class="mt-3 text-indigo-100 text-lg">
+                Система автоматикӣ муайян мекунад: аз анбор гирифта мешавад ё ба магазин фармоиш дода мешавад.
+            </p>
+        </div>
+
+        <div class="p-10">
+            <!-- Огоҳиҳо аз сервер -->
+            {% if messages %}
+                {% for message in messages %}
+                <div class="mb-6 p-5 rounded-xl border-l-4 {% if message.tags == 'error' %}bg-red-50 border-red-500 text-red-800{% elif message.tags == 'success' %}bg-green-50 border-green-500 text-green-800{% else %}bg-blue-50 border-blue-500 text-blue-800{% endif %}">
+                    <p class="font-medium">{{ message }}</p>
+                </div>
+                {% endfor %}
+            {% endif %}
+
+            {% if form.errors %}
+            <div class="mb-6 p-5 rounded-xl bg-red-50 border-l-4 border-red-500">
+                <p class="font-semibold text-red-800 mb-3">Хатогиҳо дар пуркунии форма:</p>
+                <ul class="list-disc list-inside text-red-700 space-y-1">
+                    {% for field in form %}
+                        {% if field.errors %}
+                            <li><strong>{{ field.label }}:</strong> {{ field.errors|join:", " }}</li>
+                        {% endif %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <form method="post" id="orderForm" class="space-y-10">
+                {% csrf_token %}
+
+                <!-- 1. Объект -->
+                <div class="space-y-4">
+                    <label for="{{ form.object.id_for_label }}" class="block text-xl font-semibold text-gray-800">
+                        Объект <span class="text-red-500">*</span>
+                    </label>
+                    <div>
+                        {{ form.object }}
+                    </div>
+                </div>
+
+                <!-- 2. Ҷустуҷӯи маҳсулот -->
+                <div class="space-y-4">
+                    <label class="block text-xl font-semibold text-gray-800">
+                        Маҳсулот <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="product-search" placeholder="Номи маҳсулотро нависед (ҳадди ақал 2 ҳарф)..."
+                           class="w-full px-6 py-5 text-lg border-2 border-gray-300 rounded-2xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none transition"
+                           autocomplete="off">
+
+                    <div id="search-results" class="mt-3 max-h-80 overflow-y-auto bg-white border border-gray-200 rounded-2xl shadow-lg hidden divide-y divide-gray-200"></div>
+
+                    <!-- Маълумоти интихобшуда -->
+                    <div id="selected-product" class="mt-6 hidden">
+                        <input type="hidden" name="product" id="product-id" required>
+                        <div class="bg-gradient-to-r from-gray-50 to-gray-100 p-6 rounded-2xl border border-gray-300">
+                            <h3 class="text-2xl font-bold text-gray-900" id="product-name"></h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-lg">
+                                <p><strong>Нарх:</strong> <span id="product-price" class="font-semibold text-indigo-700"></span> сум</p>
+                                <p><strong>Воҳид:</strong> <span id="product-unit" class="font-semibold"></span></p>
+                                <p><strong>Дар анбор:</strong> 
+                                    <span id="stock-quantity" class="font-bold text-xl"></span>
+                                    <span id="stock-status" class="ml-3 px-4 py-2 rounded-full text-sm font-medium"></span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Миқдор -->
+                <div class="space-y-4">
+                    <label for="id_quantity" class="block text-xl font-semibold text-gray-800">
+                        Миқдор <span class="text-red-500">*</span>
+                    </label>
+                    <div class="relative">
+                        <input type="number" name="quantity" id="id_quantity" step="0.01" min="0.01" required
+                               class="w-full px-6 py-5 text-lg border-2 border-gray-300 rounded-2xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 outline-none"
+                               placeholder="Масалан: 25.5">
+                        <span id="unit-label" class="absolute right-6 top-1/2 -translate-y-1/2 text-gray-500 text-lg font-medium"></span>
+                    </div>
+                </div>
+
+                <!-- 4. Манбаи автоматикӣ -->
+                <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border-l-8 border-indigo-600 p-8 rounded-2xl">
+                    <h3 class="text-2xl font-bold text-indigo-900 mb-4">Манбаи таъминот (автоматикӣ)</h3>
+                    <div id="source-info" class="text-xl">
+                        <p class="font-bold text-3xl" id="source-text">Интихоб кунед маҳсулот...</p>
+                        <p class="mt-4 text-indigo-700 text-lg" id="source-detail"></p>
+                    </div>
+                    <input type="hidden" name="source" id="id_source">
+                </div>
+
+                <!-- Тугмаҳо -->
+                <div class="flex flex-col sm:flex-row gap-6 pt-10 border-t-2 border-gray-200">
+                    <button type="submit" id="submit-button" disabled
+                            class="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white font-bold text-xl py-6 px-10 rounded-2xl transition shadow-lg hover:shadow-2xl flex items-center justify-center gap-4">
+                        <i class="fas fa-save text-2xl"></i>
+                        Сабт кардани заказ
+                    </button>
+                    <a href="{% url 'orders_list' %}"
+                       class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold text-xl py-6 px-10 rounded-2xl text-center transition flex items-center justify-center gap-4">
+                        <i class="fas fa-arrow-left text-2xl"></i>
+                        Бекор кардан
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const searchInput = document.getElementById('product-search');
+    const resultsBox = document.getElementById('search-results');
+    const selectedBox = document.getElementById('selected-product');
+    const productIdInput = document.getElementById('product-id');
+    const productName = document.getElementById('product-name');
+    const productPrice = document.getElementById('product-price');
+    const productUnit = document.getElementById('product-unit');
+    const unitLabel = document.getElementById('unit-label');
+    const stockQty = document.getElementById('stock-quantity');
+    const stockStatus = document.getElementById('stock-status');
+    const sourceText = document.getElementById('source-text');
+    const sourceDetail = document.getElementById('source-detail');
+    const sourceInput = document.getElementById('id_source');
+    const quantityInput = document.getElementById('id_quantity');
+    const submitBtn = document.getElementById('submit-button');
+
+    let currentStock = 0;
+    let selectedProduct = null;
+
+    // Ҷустуҷӯ
+    searchInput.addEventListener('input', function () {
+        const query = this.value.trim();
+        if (query.length < 2) {
+            resultsBox.classList.add('hidden');
+            resetForm();
+            return;
+        }
+
+        fetch(`{% url 'product_search' %}?q=${encodeURIComponent(query)}`)
+            .then(res => res.json())
+            .then(products => {
+                resultsBox.innerHTML = '';
+                if (products.length === 0) {
+                    resultsBox.innerHTML = '<div class="p-6 text-center text-gray-500">Маҳсулоте ёфт нашуд</div>';
+                    resultsBox.classList.remove('hidden');
+                    return;
+                }
+
+                products.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'p-5 hover:bg-indigo-50 cursor-pointer transition';
+                    div.innerHTML = `
+                        <p class="font-semibold text-lg">${p.name}</p>
+                        <p class="text-gray-600">Нарх: ${p.price} сум | Воҳид: ${p.unit}</p>
+                    `;
+                    div.onclick = () => selectProduct(p);
+                    resultsBox.appendChild(div);
+                });
+                resultsBox.classList.remove('hidden');
+            });
+    });
+
+    // Интихоб
+    function selectProduct(product) {
+        selectedProduct = product;
+        productIdInput.value = product.id;
+        productName.textContent = product.name;
+        productPrice.textContent = product.price;
+        productUnit.textContent = product.unit;
+        unitLabel.textContent = product.unit;
+        selectedBox.classList.remove('hidden');
+        resultsBox.classList.add('hidden');
+        searchInput.value = product.name;
+
+        // Гирифтани миқдор аз анбор
+        fetch(`{% url 'inventory_api' 999 %}`.replace('999', product.id))
+            .then(res => res.json())
+            .then(data => {
+                currentStock = data.quantity;
+                stockQty.textContent = currentStock;
+                if (currentStock > 0) {
+                    stockStatus.textContent = 'Мавҷуд';
+                    stockStatus.className = 'ml-3 px-4 py-2 rounded-full text-sm font-medium bg-green-100 text-green-800';
+                } else {
+                    stockStatus.textContent = 'Нест';
+                    stockStatus.className = 'ml-3 px-4 py-2 rounded-full text-sm font-medium bg-red-100 text-red-800';
+                }
+                updateSource();
+            })
+            .catch(() => {
+                currentStock = 0;
+                stockQty.textContent = 'Хатогӣ';
+                updateSource();
+            });
+    }
+
+    // Навсозии манбаъ
+    function updateSource() {
+        const qty = parseFloat(quantityInput.value) || 0;
+
+        if (!selectedProduct || qty <= 0) {
+            sourceText.textContent = 'Маълумоти нопурра';
+            sourceDetail.textContent = '';
+            submitBtn.disabled = true;
+            return;
+        }
+
+        if (currentStock >= qty) {
+            sourceInput.value = 'warehouse';
+            sourceText.innerHTML = '<span class="text-green-600 text-4xl font-bold">Аз анбор (склад)</span>';
+            sourceDetail.textContent = `Дар анбор ${currentStock} адад мавҷуд аст — автоматикӣ кам карда мешавад.`;
+        } else {
+            sourceInput.value = 'shop';
+            sourceText.innerHTML = '<span class="text-orange-600 text-4xl font-bold">Аз магазин</span>';
+            sourceDetail.textContent = `Дар анбор танҳо ${currentStock} адад аст — фармоиш ба магазин фиристода мешавад.`;
+        }
+
+        submitBtn.disabled = false;
+    }
+
+    quantityInput.addEventListener('input', updateSource);
+
+    function resetForm() {
+        selectedProduct = null;
+        selectedBox.classList.add('hidden');
+        productIdInput.value = '';
+        sourceText.textContent = 'Маҳсулотро интихоб кунед...';
+        sourceDetail.textContent = '';
+        submitBtn.disabled = true;
+    }
+
+    // Пинҳон кардани натиҷаҳо
+    document.addEventListener('click', (e) => {
+        if (!searchInput.contains(e.target) && !resultsBox.contains(e.target)) {
+            resultsBox.classList.add('hidden');
+        }
+    });
+});
+</script>
+{% endblock %}

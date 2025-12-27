@@ -1,0 +1,255 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Супервоҳк{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h1 class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-user-shield text-purple-600"></i> Dashboard - Супервоҳк
+        </h1>
+        <p class="text-gray-600 mt-2">Хуш омадед, {{ user.first_name|default:user.username }}!</p>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Вазифаҳои ман -->
+        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">Вазифаҳои ман</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ my_total }}</p>
+                    <p class="text-xs text-gray-500">Тамом: {{ my_completed }}</p>
+                </div>
+                <div class="bg-blue-100 rounded-full p-3">
+                    <i class="fas fa-user-check text-blue-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вазифаҳои дар иҷро -->
+        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-yellow-500">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">Дар иҷро (ман)</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ my_pending }}</p>
+                </div>
+                <div class="bg-yellow-100 rounded-full p-3">
+                    <i class="fas fa-clock text-yellow-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Умумии вазифаҳо -->
+        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">Умумии вазифаҳо</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ all_tasks_count }}</p>
+                    <p class="text-xs text-gray-500">Тамом: {{ all_completed_count }}</p>
+                </div>
+                <div class="bg-purple-100 rounded-full p-3">
+                    <i class="fas fa-tasks text-purple-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Вазифаҳои интизор -->
+        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-red-500">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">Умумӣ дар иҷро</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ all_pending_count }}</p>
+                </div>
+                <div class="bg-red-100 rounded-full p-3">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Вазифаҳои ман -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b bg-blue-50">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-gray-800">
+                        <i class="fas fa-user-check text-blue-600"></i> Вазифаҳои ман
+                    </h2>
+                    <a href="{% url 'tasks_list' %}" class="text-blue-600 hover:underline text-sm">Ҳама</a>
+                </div>
+            </div>
+            <div class="p-6 max-h-[600px] overflow-y-auto">
+                {% if my_tasks %}
+                <div class="space-y-3">
+                    {% for task in my_tasks %}
+                    <div class="border-l-4 {% if task.status == 'completed' %}border-green-500 bg-green-50{% else %}border-blue-500 bg-blue-50{% endif %} p-4 rounded">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800">{{ task.title }}</h4>
+                                <p class="text-sm text-gray-600">{{ task.object.name }}</p>
+                                <p class="text-xs text-gray-500">
+                                    {% if task.deadline %}
+                                    <i class="fas fa-clock"></i> {{ task.deadline|date:"d.m.Y H:i" }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <span class="{% if task.status == 'completed' %}bg-green-200 text-green-800{% else %}bg-blue-200 text-blue-800{% endif %} text-xs px-2 py-1 rounded">
+                                {% if task.status == 'completed' %}Тамом{% else %}Дар иҷро{% endif %}
+                            </span>
+                        </div>
+                        <div class="flex justify-end space-x-2 mt-3">
+                            <a href="{% url 'task_detail' task.id %}" class="text-blue-600 hover:underline text-sm">
+                                <i class="fas fa-eye"></i> Дидан
+                            </a>
+                            {% if task.status == 'new' %}
+                            <a href="{% url 'task_complete' task.id %}" class="text-green-600 hover:underline text-sm">
+                                <i class="fas fa-check"></i> Тамом
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-8">Вазифаҳо нест</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Ҳамаи вазифаҳо -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b bg-purple-50">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-gray-800">
+                        <i class="fas fa-tasks text-purple-600"></i> Ҳамаи вазифаҳо
+                    </h2>
+                    <a href="{% url 'task_create' %}" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg text-sm transition">
+                        <i class="fas fa-plus"></i> Нав
+                    </a>
+                </div>
+            </div>
+            <div class="p-6 max-h-[600px] overflow-y-auto">
+                {% if all_tasks %}
+                <div class="space-y-3">
+                    {% for task in all_tasks %}
+                    <div class="border-l-4 {% if task.status == 'completed' %}border-green-500 bg-green-50{% else %}border-purple-500 bg-purple-50{% endif %} p-4 rounded">
+                        <div class="flex justify-between items-start mb-2">
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800">{{ task.title }}</h4>
+                                <p class="text-sm text-gray-600">{{ task.object.name }}</p>
+                                <div class="flex items-center space-x-2 text-xs text-gray-500 mt-1">
+                                    <span><i class="fas fa-user"></i> {{ task.assigned_to.username }}</span>
+                                    {% if task.deadline %}
+                                    <span><i class="fas fa-clock"></i> {{ task.deadline|date:"d.m.Y" }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <span class="{% if task.status == 'completed' %}bg-green-200 text-green-800{% else %}bg-purple-200 text-purple-800{% endif %} text-xs px-2 py-1 rounded">
+                                {% if task.status == 'completed' %}Тамом{% else %}Дар иҷро{% endif %}
+                            </span>
+                        </div>
+                        <a href="{% url 'task_detail' task.id %}" class="text-purple-600 hover:underline text-sm">
+                            <i class="fas fa-eye"></i> Дидан
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-500 text-center py-8">Вазифаҳо нест</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Объектҳои фаъол -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h2 class="text-xl font-semibold text-gray-800">
+                <i class="fas fa-project-diagram text-blue-600"></i> Объектҳои фаъол
+            </h2>
+        </div>
+        <div class="p-6">
+            {% if active_objects %}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {% for obj in active_objects %}
+                <div class="border rounded-lg p-4 hover:shadow-md transition">
+                    <h4 class="font-bold text-gray-800 mb-2">{{ obj.name }}</h4>
+                    <p class="text-sm text-gray-600 mb-3"><i class="fas fa-map-marker-alt"></i> {{ obj.address|truncatewords:10 }}</p>
+                    <div class="flex justify-between items-center">
+                        <span class="bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full">
+                            Фаъол
+                        </span>
+                        <a href="{% url 'object_detail' obj.id %}" class="text-blue-600 hover:underline text-sm">
+                            Дидан <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">Объектҳои фаъол нест</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Харҷҳои ман -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-800">
+                    <i class="fas fa-money-bill text-green-600"></i> Харҷҳои ман ({{ monthly_expenses|floatformat:2 }} с.)
+                </h2>
+                <a href="{% url 'expenses_list' %}" class="text-blue-600 hover:underline text-sm">Ҳама</a>
+            </div>
+        </div>
+        <div class="p-6">
+            {% if my_expenses %}
+            <div class="space-y-3">
+                {% for expense in my_expenses %}
+                <div class="border-l-4 border-green-500 bg-gray-50 p-4 rounded flex justify-between items-center">
+                    <div>
+                        <h4 class="font-semibold text-gray-800">{{ expense.object.name }}</h4>
+                        <p class="text-sm text-gray-600">{{ expense.category.name|default:"—" }}</p>
+                        <p class="text-xs text-gray-500">{{ expense.expense_date|date:"d.m.Y" }}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-lg font-bold text-green-600">{{ expense.amount|floatformat:2 }}</p>
+                        <p class="text-xs text-gray-500">сомонӣ</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">Харҷҳо нест</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">
+            <i class="fas fa-bolt text-yellow-500"></i> Амалҳои зуд
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a href="{% url 'task_create' %}" class="bg-purple-500 hover:bg-purple-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-plus-circle text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Вазифаи нав</p>
+            </a>
+            <a href="{% url 'tasks_list' %}" class="bg-blue-500 hover:bg-blue-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-tasks text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Ҳамаи вазифаҳо</p>
+            </a>
+            <a href="{% url 'expense_create' %}" class="bg-green-500 hover:bg-green-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-receipt text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Расходи нав</p>
+            </a>
+            <a href="{% url 'objects_list' %}" class="bg-red-500 hover:bg-red-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-project-diagram text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Объектҳо</p>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

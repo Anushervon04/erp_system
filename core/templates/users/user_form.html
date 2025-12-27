@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{% if action == 'create' %}Корбари нав{% else %}Таҳрири корбар{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg">
+    <h1 class="text-3xl font-bold mb-8">
+        {% if action == 'create' %}Корбари нав{% else %}Таҳрири корбар: {{ user.username }}{% endif %}
+    </h1>
+    <form method="post" class="space-y-6">
+        {% csrf_token %}
+        {% for field in form %}
+        <div>
+            <label class="block text-gray-700 font-medium mb-2">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+            <p class="text-sm text-gray-500 mt-1">{{ field.help_text }}</p>
+            {% endif %}
+            {% if field.errors %}
+            <p class="text-red-600 text-sm mt-1">{{ field.errors }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex gap-4">
+            <button type="submit" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 font-semibold">
+                {% if action == 'create' %}Сохтан{% else %}Навсозӣ{% endif %}
+            </button>
+            <a href="{% url 'users_list' %}" class="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-400">Бекор кардан</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

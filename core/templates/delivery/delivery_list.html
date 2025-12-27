@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Заказҳо барои расонидан{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-800 mb-8">Заказҳои нав барои расонидан</h1>
+
+{% if orders %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% for order in orders %}
+    <div class="bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition">
+        <div class="flex justify-between items-start mb-4">
+            <h3 class="text-xl font-semibold">#{{ order.id }}</h3>
+            <span class="px-3 py-1 rounded-full text-sm bg-yellow-100 text-yellow-800">Нав</span>
+        </div>
+        <div class="space-y-2 text-gray-700">
+            <p><strong>Объект:</strong> {{ order.object.name }}</p>
+            <p><strong>Маҳсулот:</strong> {{ order.product.name_original }}</p>
+            <p><strong>Миқдор:</strong> {{ order.quantity }} {{ order.product.get_unit_display }}</p>
+            <p><strong>Сана:</strong> {{ order.created_at|date:"d.m.Y H:i" }}</p>
+        </div>
+        <div class="mt-6 flex gap-3">
+            <a href="{% url 'order_detail' order.id %}" class="flex-1 bg-blue-600 text-white text-center py-3 rounded-lg hover:bg-blue-700">
+                Дида баромадан
+            </a>
+            <a href="{% url 'mark_delivered' order.id %}" class="flex-1 bg-green-600 text-white text-center py-3 rounded-lg hover:bg-green-700">
+                Расонида шуд
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-12">
+    <p class="text-xl text-gray-500">Ҳоло закази нав нест 😊</p>
+</div>
+{% endif %}
+{% endblock %}

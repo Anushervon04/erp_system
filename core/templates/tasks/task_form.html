@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Вазифаи нав{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto mt-10">
+    <div class="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-8 border-b pb-4">
+            ✨ Эҷоди вазифаи нав
+        </h1>
+
+        <form method="post" class="space-y-6" novalidate>
+            {% csrf_token %}
+            
+            {% for field in form %}
+            <div class="flex flex-col">
+                <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-gray-700 mb-2">
+                    {{ field.label }}
+                </label>
+                
+                {# Илова кардани классҳо ба худи field #}
+                <div class="relative">
+                    {{ field }}
+                </div>
+
+                {% if field.errors %}
+                    {% for error in field.errors %}
+                        <p class="text-red-500 text-xs mt-1 italic">⚠️ {{ error }}</p>
+                    {% endfor %}
+                {% endif %}
+
+                {% if field.help_text %}
+                    <p class="text-gray-400 text-xs mt-1">{{ field.help_text }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="flex items-center gap-4 pt-4">
+                <button type="submit" 
+                        class="flex-1 bg-blue-600 text-white px-6 py-3 rounded-xl hover:bg-blue-700 
+                               transition duration-200 transform hover:scale-[1.02] font-bold shadow-md">
+                    💾 Гузоштан
+                </button>
+                
+                <a href="{% url 'tasks_list' %}" 
+                   class="px-6 py-3 rounded-xl border border-gray-300 text-gray-600 hover:bg-gray-50 
+                          transition duration-200 font-medium">
+                    Бекор кардан
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Барои он ки input-ҳои Django зебо шаванд */
+    input, textarea, select {
+        width: 100%;
+        padding: 0.75rem;
+        border: 1px solid #d1d5db;
+        border-radius: 0.75rem;
+        outline: none;
+        transition: all 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+        border-color: #3b82f6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    input[type="checkbox"] {
+        width: auto;
+        margin-right: 10px;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Рӯйхати харҷҳо{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Харҷҳо</h1>
+    <a href="{% url 'expense_create' %}" class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+        <i class="fas fa-plus"></i> Харҷи нав
+    </a>
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <div class="p-4 border-b bg-gray-50 flex justify-between items-center">
+        <p class="font-semibold text-lg">Ҷамъ: <span class="text-red-600">{{ total|floatformat:0 }} сум</span></p>
+    </div>
+    <table class="w-full">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="px-6 py-4 text-left">Сана</th>
+                <th class="px-6 py-4 text-left">Объект</th>
+                <th class="px-6 py-4 text-left">Категория</th>
+                <th class="px-6 py-4 text-left">Манбаъ</th>
+                <th class="px-6 py-4 text-left">Сумма</th>
+                <th class="px-6 py-4 text-left">Тавсиф</th>
+                <th class="px-6 py-4 text-left">Корбар</th>
+                {% if user.role in 'director,bugalter' %}
+                <th class="px-6 py-4 text-left">Амалиёт</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for expense in expenses %}
+            <tr class="border-b hover:bg-gray-50">
+                <td class="px-6 py-4">{{ expense.expense_date|date:"d.m.Y" }}</td>
+                <td class="px-6 py-4">{{ expense.object.name|default:"-" }}</td>
+                <td class="px-6 py-4">{{ expense.category.name|default:"-" }}</td>
+                <td class="px-6 py-4">{{ expense.get_source_display }}</td>
+                <td class="px-6 py-4 text-red-600 font-semibold">-{{ expense.amount|floatformat:0 }} сум</td>
+                <td class="px-6 py-4">{{ expense.description|truncatechars:40 }}</td>
+                <td class="px-6 py-4">{{ expense.created_by.username }}</td>
+                {% if user.role in 'director,bugalter' %}
+                <td class="px-6 py-4">
+                    <a href="{% url 'expense_delete' expense.id %}" class="text-red-600"><i class="fas fa-trash"></i></a>
+                </td>
+                {% endif %}
+            </tr>
+            {% empty %}
+            <tr><td colspan="{% if user.role in 'director,bugalter' %}8{% else %}7{% endif %}" class="text-center py-10 text-gray-500">Харҷе нест</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

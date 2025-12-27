@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-8 py-6">
+        <h1 class="text-3xl font-bold">Заказ №{{ order.id }}</h1>
+        <p class="mt-2 text-blue-100">Санаи эҷод: {{ order.created_at|date:"d.m.Y H:i" }}</p>
+    </div>
+
+    <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Маълумоти умумӣ</h2>
+            <dl class="space-y-3">
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Объект:</dt>
+                    <dd class="text-gray-900">{{ order.object.name }}</dd>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Маҳсулот:</dt>
+                    <dd class="text-gray-900">{{ order.product.name_original }}</dd>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Миқдор:</dt>
+                    <dd class="text-gray-900">{{ order.quantity }} {{ order.product.get_unit_display }}</dd>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Манбаъ:</dt>
+                    <dd class="text-gray-900">{{ order.get_source_display }}</dd>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Статус:</dt>
+                    <dd>
+                        <span class="px-3 py-1 rounded-full text-sm {% if order.status == 'delivered' %}bg-green-100 text-green-800{% elif order.status == 'new' %}bg-yellow-100 text-yellow-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </dd>
+                </div>
+            </dl>
+        </div>
+
+        <div>
+            <h2 class="text-xl font-semibold text-gray-800 mb-4">Маълумоти иловагӣ</h2>
+            <dl class="space-y-3">
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Сабткунанда:</dt>
+                    <dd class="text-gray-900">{{ order.created_by.username }}</dd>
+                </div>
+                {% if order.delivered_by %}
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Расонанда:</dt>
+                    <dd class="text-gray-900">{{ order.delivered_by.username }}</dd>
+                </div>
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Санаи расонӣ:</dt>
+                    <dd class="text-gray-900">{{ order.delivered_at|date:"d.m.Y H:i" }}</dd>
+                </div>
+                {% endif %}
+                {% if order.shop_token %}
+                <div class="flex justify-between border-b pb-2">
+                    <dt class="font-medium text-gray-600">Ссылка барои магазин:</dt>
+                    <dd class="text-blue-600 break-all">{{ order.get_shop_link }}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </div>
+    </div>
+
+    <div class="px-8 pb-8">
+        <a href="{% url 'orders_list' %}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-3 px-6 rounded-xl flex items-center gap-2 inline-flex">
+            <i class="fas fa-arrow-left"></i> Бозгашт ба рӯйхат
+        </a>
+    </div>
+</div>
+{% endblock %}

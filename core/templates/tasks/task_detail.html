@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Вазифа: {{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto">
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header бо ранг мувофиқи статус -->
+        <div class="{% if task.status == 'completed' %}bg-gradient-to-r from-green-600 to-emerald-600{% else %}bg-gradient-to-r from-blue-600 to-indigo-600{% endif %} text-white px-8 py-8">
+            <div class="flex justify-between items-start">
+                <div>
+                    <h1 class="text-4xl font-bold">{{ task.title }}</h1>
+                    <p class="mt-3 text-xl opacity-90">Объект: <strong>{{ task.object.name }}</strong></p>
+                </div>
+                <div class="text-right">
+                    <span class="inline-block px-6 py-3 rounded-full text-lg font-semibold {% if task.status == 'completed' %}bg-green-100 text-green-900{% else %}bg-yellow-100 text-yellow-900{% endif %}">
+                        {{ task.get_status_display }}
+                    </span>
+                    {% if task.status == 'new' and user == task.assigned_to or user.role in 'director,superworker' %}
+                    <a href="{% url 'task_complete' task.id %}" class="block mt-4 bg-white text-indigo-700 hover:bg-gray-100 px-6 py-3 rounded-xl font-semibold transition">
+                        <i class="fas fa-check-circle mr-2"></i> Иҷро шуд
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="p-8 md:p-12 grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <!-- Маълумоти асосӣ -->
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Маълумоти умумӣ</h2>
+                <dl class="space-y-5">
+                    <div class="flex justify-between border-b border-gray-200 pb-4">
+                        <dt class="text-lg font-medium text-gray-600">Иҷрокунанда:</dt>
+                        <dd class="text-lg text-gray-900">{{ task.assigned_to.get_full_name|default:task.assigned_to.username }}</dd>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-200 pb-4">
+                        <dt class="text-lg font-medium text-gray-600">Гузошта шуда аз тарафи:</dt>
+                        <dd class="text-lg text-gray-900">{{ task.assigned_by.get_full_name|default:task.assigned_by.username }}</dd>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-200 pb-4">
+                        <dt class="text-lg font-medium text-gray-600">Санаи эҷод:</dt>
+                        <dd class="text-lg text-gray-900">{{ task.created_at|date:"d.m.Y H:i" }}</dd>
+                    </div>
+                    <div class="flex justify-between border-b border-gray-200 pb-4">
+                        <dt class="text-lg font-medium text-gray-600">Мӯҳлат:</dt>
+                        <dd class="text-lg {% if task.deadline < timezone.now and task.status == 'new' %}text-red-600 font-bold{% else %}text-gray-900{% endif %}">
+                            {{ task.deadline|date:"d.m.Y H:i" }}
+                            {% if task.deadline < timezone.now and task.status == 'new' %}
+                            <span class="ml-3 px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm">Дер мондааст!</span>
+                            {% endif %}
+                        </dd>
+                    </div>
+                    {% if task.completed_at %}
+                    <div class="flex justify-between border-b border-gray-200 pb-4">
+                        <dt class="text-lg font-medium text-gray-600">Санаи иҷро:</dt>
+                        <dd class="text-lg text-green-700 font-semibold">{{ task.completed_at|date:"d.m.Y H:i" }}</dd>
+                    </div>
+                    {% endif %}
+                </dl>
+            </div>
+
+            <!-- Тавсиф -->
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Тавсиф</h2>
+                <div class="bg-gray-50 p-6 rounded-xl prose prose-lg max-w-none">
+                    {% if task.description %}
+                    {{ task.description|linebreaks }}
+                    {% else %}
+                    <p class="text-gray-500 italic">Тавсифе нест</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Сабти амалиётҳо (logs) -->
+        {% if logs %}
+        <div class="border-t border-gray-200 px-8 py-8 md:px-12">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Сабти амалиётҳо</h2>
+            <div class="space-y-6">
+                {% for log in logs %}
+                <div class="flex items-start gap-6 border-l-4 {% if log.action == 'completed' %}border-green-500{% elif log.action == 'created' %}border-blue-500{% else %}border-gray-400{% endif %} pl-6 py-4 bg-gray-50 rounded-r-xl">
+                    <div class="flex-shrink-0">
+                        <div class="w-12 h-12 rounded-full bg-white shadow flex items-center justify-center">
+                            {% if log.action == 'created' %}
+                            <i class="fas fa-plus text-blue-600 text-xl"></i>
+                            {% elif log.action == 'completed' %}
+                            <i class="fas fa-check text-green-600 text-xl"></i>
+                            {% else %}
+                            <i class="fas fa-comment text-gray-600 text-xl"></i>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-lg">{{ log.get_action_display }}</p>
+                        {% if log.note %}
+                        <p class="text-gray-700 mt-2">{{ log.note|linebreaks }}</p>
+                        {% endif %}
+                        <p class="text-sm text-gray-500 mt-3">
+                            Аз тарафи: <strong>{{ log.created_by.get_full_name|default:log.created_by.username }}</strong> 
+                            — {{ log.created_at|date:"d.m.Y H:i" }}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Тугмаи бозгашт -->
+        <div class="px-8 py-6 md:px-12 border-t border-gray-200 bg-gray-50">
+            <a href="{% url 'tasks_list' %}" class="inline-flex items-center gap-3 bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-4 px-8 rounded-xl transition duration-300 text-lg">
+                <i class="fas fa-arrow-left text-xl"></i>
+                Бозгашт ба рӯйхат
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

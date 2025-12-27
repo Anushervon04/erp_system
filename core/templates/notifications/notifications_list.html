@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Огоҳиҳо{% endblock %}
+
+{% block content %}
+<h1 class="text-3xl font-bold text-gray-800 mb-6">Огоҳиҳо</h1>
+
+{% if unread_count > 0 %}
+<div class="bg-blue-100 border-l-4 border-blue-500 p-4 mb-6">
+    <p class="font-medium text-blue-800">{{ unread_count }} огоҳии хонданашуда</p>
+</div>
+{% endif %}
+
+<div class="space-y-4">
+    {% for notification in notifications %}
+    <div class="bg-white p-6 rounded-xl shadow hover:shadow-lg transition {% if not notification.is_read %}border-l-4 border-blue-500{% endif %}">
+        <div class="flex justify-between items-start">
+            <div>
+                <p class="font-medium text-lg">{{ notification.title }}</p>
+                <p class="text-gray-700 mt-2">{{ notification.message }}</p>
+                <p class="text-sm text-gray-500 mt-3">{{ notification.created_at|date:"d.m.Y H:i" }}</p>
+            </div>
+            <div>
+                {% if not notification.is_read %}
+                <span class="bg-blue-600 text-white text-xs px-3 py-1 rounded-full">Нав</span>
+                {% endif %}
+            </div>
+        </div>
+        {% if notification.link %}
+        <a href="{{ notification.link }}" class="inline-block mt-4 text-blue-600 hover:underline font-medium">
+            Дида баромадан →
+        </a>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p class="text-center text-gray-500 py-10">Огоҳие нест</p>
+    {% endfor %}
+</div>
+{% endblock %}

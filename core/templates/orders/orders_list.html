@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Рӯйхати заказҳо{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold text-gray-800">Заказҳо</h1>
+    {% if user.role not in 'shop,delivery' %}
+    <a href="{% url 'order_create' %}" class="bg-blue-600 text-white px-5 py-3 rounded-lg hover:bg-blue-700 flex items-center gap-2">
+        <i class="fas fa-plus"></i> Закази нав
+    </a>
+    {% endif %}
+</div>
+
+<div class="bg-white rounded-xl shadow overflow-hidden">
+    <table class="w-full">
+        <thead class="bg-gray-100">
+            <tr>
+                <th class="px-6 py-4 text-left">ID</th>
+                <th class="px-6 py-4 text-left">Сана</th>
+                <th class="px-6 py-4 text-left">Объект</th>
+                <th class="px-6 py-4 text-left">Маҳсулот</th>
+                <th class="px-6 py-4 text-left">Миқдор</th>
+                <th class="px-6 py-4 text-left">Манбаъ</th>
+                <th class="px-6 py-4 text-left">Статус</th>
+                <th class="px-6 py-4 text-left">Расонанда</th>
+                <th class="px-6 py-4 text-left">Амалиёт</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr class="border-b hover:bg-gray-50">
+                <td class="px-6 py-4 font-medium">
+                    <a href="{% url 'order_detail' order.id %}" class="text-blue-600 hover:underline">#{{ order.id }}</a>
+                </td>
+                <td class="px-6 py-4">{{ order.created_at|date:"d.m.Y H:i" }}</td>
+                <td class="px-6 py-4">{{ order.object.name }}</td>
+                <td class="px-6 py-4">{{ order.product.name_original }}</td>
+                <td class="px-6 py-4">{{ order.quantity }} {{ order.product.get_unit_display }}</td>
+                <td class="px-6 py-4">{{ order.get_source_display }}</td>
+                <td class="px-6 py-4">
+                    <span class="px-3 py-1 rounded-full text-sm {% if order.status == 'delivered' %}bg-green-100 text-green-800{% elif order.status == 'new' %}bg-yellow-100 text-yellow-800{% else %}bg-gray-100 text-gray-800{% endif %}">
+                        {{ order.get_status_display }}
+                    </span>
+                </td>
+                <td class="px-6 py-4">{{ order.delivered_by.username|default:"-" }}</td>
+                <td class="px-6 py-4">
+                    <a href="{% url 'order_detail' order.id %}" class="text-blue-600 mr-3">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    {% if user.role == 'delivery' and order.status == 'new' %}
+                    <a href="{% url 'mark_delivered' order.id %}" class="text-green-600" title="Расонида шуд">
+                        <i class="fas fa-truck"></i>
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center py-10 text-gray-500">Заказе нест</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

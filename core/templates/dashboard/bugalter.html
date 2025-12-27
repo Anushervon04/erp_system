@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Бугалтер{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h1 class="text-3xl font-bold text-gray-800">
+            <i class="fas fa-calculator text-green-600"></i> Dashboard - Бугалтер
+        </h1>
+        <p class="text-gray-600 mt-2">Хуш омадед, {{ user.first_name|default:user.username }}!</p>
+    </div>
+
+    <!-- Статистикаи харҷҳо -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-green-500">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">Харҷҳои моҳона</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ monthly_expenses|floatformat:2 }}</p>
+                    <p class="text-xs text-gray-500">сомонӣ</p>
+                </div>
+                <div class="bg-green-100 rounded-full p-3">
+                    <i class="fas fa-calendar-alt text-green-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-blue-500">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">Умумии харҷҳо</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ total_expenses|floatformat:2 }}</p>
+                    <p class="text-xs text-gray-500">сомонӣ</p>
+                </div>
+                <div class="bg-blue-100 rounded-full p-3">
+                    <i class="fas fa-money-bill-wave text-blue-600 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6 border-l-4 border-purple-500">
+            <div class="flex justify-between items-center">
+                <div>
+                    <p class="text-gray-600 text-sm">Объектҳои фаъол</p>
+                    <p class="text-3xl font-bold text-gray-800">{{ objects_count }}</p>
+                </div>
+                <div class="bg-purple-100 rounded-full p-3">
+                    <i class="fas fa-project-diagram text-purple-600 text-2xl"></i>
+                </div>
+            </div>
+            <a href="{% url 'objects_list' %}" class="text-purple-600 text-sm hover:underline mt-2 inline-block">
+                Дидан <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <!-- Харҷҳо аз рӯи манбаъ -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h2 class="text-xl font-semibold text-gray-800">
+                <i class="fas fa-chart-pie text-blue-600"></i> Харҷҳо аз рӯи манбаъ (моҳонаи ҷорӣ)
+            </h2>
+        </div>
+        <div class="p-6">
+            {% if expenses_by_source %}
+            <div class="space-y-4">
+                {% for exp in expenses_by_source %}
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-4">
+                        <div class="bg-blue-100 rounded-full p-3">
+                            {% if exp.source == 'warehouse' %}
+                            <i class="fas fa-warehouse text-blue-600"></i>
+                            {% elif exp.source == 'shop' %}
+                            <i class="fas fa-store text-green-600"></i>
+                            {% else %}
+                            <i class="fas fa-tools text-purple-600"></i>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <p class="font-semibold text-gray-800">
+                                {% if exp.source == 'warehouse' %}Склад
+                                {% elif exp.source == 'shop' %}Магазин
+                                {% else %}Хизмат
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-2xl font-bold text-gray-800">{{ exp.total|floatformat:2 }}</p>
+                        <p class="text-sm text-gray-500">сомонӣ</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">Харҷҳо барои ин моҳ нест</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Буҷети объектҳо -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <h2 class="text-xl font-semibold text-gray-800">
+                <i class="fas fa-chart-bar text-purple-600"></i> Буҷети объектҳои фаъол
+            </h2>
+        </div>
+        <div class="p-6">
+            {% if objects_budget %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Объект</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Бюжети чудошуда</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Воқеӣ</th>
+                            <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Боқимонда</th>
+                            <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Прогресс</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for obj in objects_budget %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <a href="{% url 'object_detail' obj.id %}" class="text-blue-600 hover:underline font-medium">
+                                    {{ obj.name }}
+                                </a>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-gray-900">
+                                {{ obj.planned_budget|floatformat:2 }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right text-gray-900">
+                                {{ obj.actual_budget|floatformat:2 }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-right">
+                                <span class="{% if obj.remaining < 0 %}text-red-600{% else %}text-green-600{% endif %} font-semibold">
+                                    {{ obj.remaining|floatformat:2 }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    {% widthratio obj.actual_budget obj.planned_budget 100 as percent %}
+                                    <div class="{% if percent > 90 %}bg-red-500{% elif percent > 70 %}bg-yellow-500{% else %}bg-green-500{% endif %} h-2 rounded-full" 
+                                         style="width: {% if percent > 100 %}100{% else %}{{ percent }}{% endif %}%"></div>
+                                </div>
+                                <p class="text-xs text-center text-gray-600 mt-1">{{ percent }}%</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">Объектҳои фаъол нест</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Охирин харҷҳо -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+            <div class="flex justify-between items-center">
+                <h2 class="text-xl font-semibold text-gray-800">
+                    <i class="fas fa-receipt text-green-600"></i> Охирин харҷҳо
+                </h2>
+                <a href="{% url 'expenses_list' %}" class="text-blue-600 hover:underline">Ҳама</a>
+            </div>
+        </div>
+        <div class="p-6">
+            {% if recent_expenses %}
+            <div class="space-y-3">
+                {% for expense in recent_expenses %}
+                <div class="border-l-4 border-green-500 bg-gray-50 p-4 rounded flex justify-between items-center">
+                    <div>
+                        <h4 class="font-semibold text-gray-800">{{ expense.object.name }}</h4>
+                        <p class="text-sm text-gray-600">
+                            {{ expense.category.name|default:"—" }} | {{ expense.get_source_display }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            <i class="fas fa-user"></i> {{ expense.created_by.username }}
+                            | <i class="fas fa-calendar"></i> {{ expense.expense_date|date:"d.m.Y" }}
+                        </p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xl font-bold text-green-600">{{ expense.amount|floatformat:2 }}</p>
+                        <p class="text-xs text-gray-500">сомонӣ</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-gray-500 text-center py-8">Харҷҳо нест</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Захираҳои кам -->
+    {% if low_stock_items %}
+    <div class="bg-white rounded-lg shadow border-l-4 border-red-500">
+        <div class="p-6 border-b bg-red-50">
+            <h2 class="text-xl font-semibold text-red-800">
+                <i class="fas fa-exclamation-triangle"></i> Огоҳӣ: Захираҳои кам дар склад
+            </h2>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for item in low_stock_items %}
+                <div class="border border-red-200 bg-red-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-800">{{ item.product.name_original }}</h4>
+                    <div class="mt-2 flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Боқимонда:</span>
+                        <span class="text-lg font-bold text-red-600">{{ item.quantity }}</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-600">Ҳадди ақал:</span>
+                        <span class="text-sm text-gray-700">{{ item.threshold }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="mt-4 text-center">
+                <a href="{% url 'inventory_list' %}" class="text-red-600 hover:underline">
+                    Ба склад гузаштан <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-xl font-semibold text-gray-800 mb-4">
+            <i class="fas fa-bolt text-yellow-500"></i> Амалҳои зуд
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <a href="{% url 'expense_create' %}" class="bg-green-500 hover:bg-green-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-plus-circle text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Расходи нав</p>
+            </a>
+            <a href="{% url 'inventory_list' %}" class="bg-blue-500 hover:bg-blue-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-warehouse text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Склад</p>
+            </a>
+            <a href="{% url 'reports' %}" class="bg-purple-500 hover:bg-purple-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-chart-bar text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Ҳисоботҳо</p>
+            </a>
+            <a href="{% url 'reports_export' %}" class="bg-red-500 hover:bg-red-600 text-white rounded-lg p-4 text-center transition">
+                <i class="fas fa-file-excel text-2xl mb-2"></i>
+                <p class="text-sm font-semibold">Export Excel</p>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

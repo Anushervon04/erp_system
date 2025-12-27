@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Профили ман{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-3xl font-bold text-gray-800 mb-8">Профили {{ user.get_full_name|default:user.username }}</h1>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <h3 class="text-lg font-semibold">Вазифаҳои умумӣ</h3>
+            <p class="text-3xl font-bold text-blue-600 mt-4">{{ total_tasks|default:0 }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <h3 class="text-lg font-semibold">Иҷрошуда</h3>
+            <p class="text-3xl font-bold text-green-600 mt-4">{{ completed_tasks|default:0 }}</p>
+        </div>
+        <div class="bg-white p-6 rounded-xl shadow text-center">
+            <h3 class="text-lg font-semibold">Дар интизор</h3>
+            <p class="text-3xl font-bold text-yellow-600 mt-4">{{ pending_tasks|default:0 }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="bg-white p-6 rounded-xl shadow">
+            <h2 class="text-xl font-bold mb-4">Охирин вазифаҳо</h2>
+            <div class="space-y-3">
+                {% for task in recent_tasks %}
+                <div class="border-l-4 border-blue-500 pl-4 py-2">
+                    <p class="font-medium">{{ task.title }}</p>
+                    <p class="text-sm text-gray-600">Мӯҳлат: {{ task.deadline|date:"d.m.Y" }}</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">Вазифае нест</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl shadow">
+            <h2 class="text-xl font-bold mb-4">Охирин харҷҳо</h2>
+            <div class="space-y-3">
+                {% for expense in recent_expenses %}
+                <div class="flex justify-between py-2 border-b">
+                    <div>
+                        <p class="font-medium">{{ expense.description|truncatechars:30 }}</p>
+                        <p class="text-sm text-gray-600">{{ expense.expense_date|date:"d.m.Y" }}</p>
+                    </div>
+                    <p class="text-red-600 font-semibold">-{{ expense.amount|floatformat:0 }} сум</p>
+                </div>
+                {% empty %}
+                <p class="text-gray-500">Харҷе нест</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
